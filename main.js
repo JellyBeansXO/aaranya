@@ -293,21 +293,47 @@
   const webp = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
   const src = i => `assets/film/${String(i + 1).padStart(2, '0')}.${webp ? 'webp' : 'jpg'}`;
   const images = [];
-  let loaded = 0;
+  const pending = [];           // decoded shots waiting to go to the GPU
+  let gateLoaded = 0;
 
-  function loadAll() {
-    return Promise.all(SHOTS.map((_, i) => new Promise(res => {
+  function loadOne(i, urgent) {
+    return new Promise(res => {
       const img = new Image();
       img.decoding = 'async';
+      if ('fetchPriority' in img) img.fetchPriority = urgent ? 'high' : 'low';
       img.onload = () => {
-        images[i] = img;
-        if (gl) upload(i, img);
-        loaded++; loaderLine.style.transform = `scaleX(${loaded / N})`;
-        res();
+        const done = () => { images[i] = img; pending.push(i); res(); };
+        img.decode ? img.decode().then(done, done) : done();
       };
-      img.onerror = () => { loaded++; res(); };
+      img.onerror = () => res();
       img.src = src(i);
-    })));
+    });
+  }
+
+  // Upload at most one shot per frame (shots on screen first) so the film never stutters.
+  function uploadPending(need) {
+    if (!gl || !pending.length) return;
+    let k = pending.findIndex(q => need.includes(q));
+    if (k < 0) k = 0;
+    const i = pending.splice(k, 1)[0];
+    upload(i, images[i]);
+  }
+
+  /* Only the opening two shots hold the loader; the rest stream in behind the film,
+     nearest-first, while the viewer is watching. */
+  function loadAll(first) {
+    const order = SHOTS.map((_, i) => i).sort((a, b) => Math.abs(a - first) - Math.abs(b - first) || a - b);
+    const gate = order.slice(0, 2);
+    const rest = order.slice(2);
+    const opening = Promise.all(gate.map(i => loadOne(i, true).then(() => {
+      gateLoaded++; loaderLine.style.transform = `scaleX(${gateLoaded / gate.length})`;
+    }))).then(() => { while (pending.length) uploadPending([]); });
+    opening.then(() => {
+      let next = 0;
+      const worker = async () => { while (next < rest.length) await loadOne(rest[next++], false); };
+      worker(); worker(); worker();
+    });
+    return opening;
   }
 
   /* ---------------- camera ---------------- */
@@ -375,7 +401,7 @@
   }
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    const dt = clamp((now - last) / 1000, 0, 0.05); last = now; time += dt;   // rAF can stamp slightly before init
     const target = clamp(scrollY / (shotLen() * innerHeight), 0, T_MAX);
     const prev = t;
     // Ease toward the scroll position like a camera on a dolly: soft inertia, and a
@@ -392,12 +418,13 @@
     vel = lerp(vel, (t - prev) / Math.max(dt, 1e-3), 0.2);
     settle(now, target);
 
-    const i = Math.min(LAST, Math.floor(t));
+    const i = clamp(Math.floor(t), 0, LAST);
     const u = t - i;
     const m = i < LAST && u > CUT ? (u - CUT) / (1 - CUT) : 0;
     const j = Math.min(LAST, i + 1);
 
-    if (ready && gl) {
+    if (ready && useGL) {
+      uploadPending([i, j]);
       fade = started ? Math.min(1, (now - started) / 1800) : 0;
       const A = cam(i, u, time), B = cam(j, u - 1, time);
       const cut = CUTS[Math.min(i, CUTS.length - 1)];
@@ -482,16 +509,15 @@
   const deep = { '#enquire': LAST, '#collection': 11 }[location.hash];
   if (deep !== undefined) { jump(deep); t = clamp(scrollY / (shotLen() * innerHeight), 0, T_MAX); }
 
-  loadAll().then(() => {
+  function reveal() {
+    if (started) return;
     ready = true;
     if (!useGL) fade = 1;
-    document.fonts && document.fonts.ready.catch(() => {});
-    setTimeout(() => {
-      loader.classList.add('done');
-      document.body.classList.remove('loading'); document.body.classList.add('ready');
-      started = performance.now();
-    }, 350);
-  });
+    loader.classList.add('done');
+    document.body.classList.remove('loading'); document.body.classList.add('ready');
+    started = performance.now();
+  }
+  loadAll(deep !== undefined ? deep : 0).then(() => setTimeout(reveal, 150));
   // never hang on the loader
-  setTimeout(() => { if (!ready) { ready = true; loader.classList.add('done'); document.body.classList.remove('loading'); document.body.classList.add('ready'); started = performance.now(); } }, 9000);
+  setTimeout(reveal, 6000);
 })();
