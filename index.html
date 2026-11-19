@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Aaranya — Tradition in Every Detail</title>
+  <meta name="description" content="Aaranya — handcrafted Indian bridal jewellery, made like a forest grows: slowly, beautifully, and to be passed down for generations." />
+  <meta name="theme-color" content="#0b0605" />
+  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/film/01.webp" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- the film: one fixed WebGL screen driven by scroll -->
+  <canvas id="film" aria-hidden="true"></canvas>
+  <div id="fallback" aria-hidden="true"></div>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="frame-shade" aria-hidden="true"></div>
+
+  <!-- preloader -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="mark">
+      <img class="mark-logo" src="assets/logo/aaranya-mark.svg" alt="" width="60" height="70" />
+      <span class="word">AARANYA</span>
+      <span class="line"><i></i></span>
+      <span class="hint">Jewellery that lives stories</span>
+    </div>
+  </div>
+
+  <!-- opening title: logo + name over the first shot -->
+  <div class="intro" aria-label="Aaranya — Jewellery that lives stories">
+    <img class="intro-mark" src="assets/logo/aaranya-mark.svg" alt="" width="120" height="140" />
+    <span class="intro-name">AARANYA</span>
+    <span class="intro-rule"><i></i></span>
+    <span class="intro-tag">Jewellery that lives stories</span>
+  </div>
+
+  <!-- chapter captions -->
+  <div id="captions">
+    <article class="cap" data-shot="0" aria-label="The Kada"><p class="verse">Before the bride, there was gold —<br />drawn thin as breath,<br />woven like vines through a forest,<br />waiting to become a kankana.</p></article>
+    <article class="cap" data-shot="1" aria-label="Into Her Hand"><p class="verse">It falls the way a leaf falls —<br />unhurried, certain —<br />into the palm<br />that was always meant to hold it.</p></article>
+    <article class="cap" data-shot="2" aria-label="The Bangle Stack"><p class="verse">One circle, then another.<br />Each bangle a ring in the heartwood,<br />counting the years<br />she has yet to live.</p></article>
+    <article class="cap" data-shot="3" aria-label="The Maang Tikka"><p class="verse">Behind the veil, a single drop of gold<br />rests where her parting begins —<br />the maang tikka,<br />keeper of the first glance.</p></article>
+    <article class="cap" data-shot="4" aria-label="Kundan"><p class="verse">And then, her eyes.<br />Kundan glows beside them,<br />gold folded around each stone<br />like dusk around a lamp.</p></article>
+    <article class="cap" data-shot="5" aria-label="The Jhumka"><p class="verse">The kundala sways —<br />a temple bell of gold,<br />ringing only<br />for those who lean close.</p></article>
+    <article class="cap" data-shot="6" aria-label="Made to Last"><p class="verse">Even gold must fall sometimes,<br />the way seeds fall —<br />not lost,<br />only finding the earth.</p></article>
+    <article class="cap" data-shot="7" aria-label="The Payal"><p class="verse">It comes to rest where the nupura sings —<br />chains at her ankle like rain on leaves,<br />every step<br />a small, bright music.</p></article>
+    <article class="cap" data-shot="8" aria-label="The Haathphool"><p class="verse">She gathers it back,<br />her hastapushpa blooming —<br />a flower of gold<br />opening across her hand.</p></article>
+    <article class="cap" data-shot="9" aria-label="Worn Again"><p class="verse">Returned, and worn again.<br />This is how heirlooms begin —<br />not in a vault,<br />but in a hand that keeps choosing them.</p></article>
+    <article class="cap" data-shot="10" aria-label="Solah Shringar"><p class="verse">Now see her whole —<br />a forest in full bloom,<br />every jewel a branch<br />of one long, unbroken story.</p></article>
+    <article class="cap" data-shot="11" aria-label="The Collection"><p class="verse">Four seeds of an heirloom,<br />planted by hand in gold, rubies and pearls.</p></article>
+    <article class="cap" data-shot="12" aria-label="Begin Your Story"><p class="verse">Every forest begins with a single seed.<br />Tell us yours.</p></article>
+  </div>
+
+  <!-- 12 · collection overlay -->
+  <section id="collection" class="overlay" data-shot="11" aria-label="Signature pieces">
+    <ul class="pieces">
+      <li><figure><img src="assets/film/card-bangle.webp" alt="Kankana, a gold filigree bangle set with rubies and pearls" loading="lazy" /></figure><span>Kankana <b class="deva-name" lang="sa">कङ्कण</b></span><small>Bangle · Kada</small><em>A circle of filigree — ruby-hearted, pearl-edged, without end.</em></li>
+      <li><figure><img src="assets/film/card-jhumka.webp" alt="Kundala, domed gold earrings with a pearl fringe" loading="lazy" /></figure><span>Kundala <b class="deva-name" lang="sa">कुण्डल</b></span><small>Earrings · Jhumka</small><em>A temple bell in gold, its pearls forever in motion.</em></li>
+      <li><figure><img src="assets/film/card-payal.webp" alt="Nupura, a long gold anklet with chains and bells" loading="lazy" /></figure><span>Nupura <b class="deva-name" lang="sa">नूपुर</b></span><small>Anklet · Payal</small><em>Chains like falling rain, bells like birdsong.</em></li>
+      <li><figure><img src="assets/film/card-ring.webp" alt="Hastapushpa, a gold ring joined to a bracelet with chains" loading="lazy" /></figure><span>Hastapushpa <b class="deva-name" lang="sa">हस्तपुष्प</b></span><small>Hand jewel · Haathphool</small><em>A golden flower, opening across the hand.</em></li>
+    </ul>
+    <a class="btn-outline" href="#enquire" data-jump="12">Enquire About a Piece</a>
+  </section>
+
+  <!-- 13 · enquiry & footer overlay -->
+  <footer id="foot" class="overlay" data-shot="12">
+    <div class="foot-inner">
+      <h1 class="tagline">Tradition<br /><span>in Every Detail</span></h1>
+      <p class="sub">Jewellery that lives stories</p>
+
+      <form class="enquiry" id="enquire" novalidate>
+        <div class="row row-3">
+          <label><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
+          <label><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+          <label><span>Phone <i>(optional)</i></span><input name="phone" type="tel" autocomplete="tel" /></label>
+        </div>
+        <label class="full"><span>Your message</span><textarea name="message" rows="3" placeholder="I’m interested in…"></textarea></label>
+        <button type="submit" class="send">Send Enquiry
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="form-note" role="status" aria-live="polite"></p>
+      </form>
+
+      <nav class="links">
+        <a href="our-story.html">Our Story</a>
+        <span class="soon">Collections<small>Soon</small></span>
+        <span class="soon">Journal<small>Soon</small></span>
+        <a href="#enquire" data-jump="12">Contact</a>
+      </nav>
+      <div class="social">
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" class="fill"/></svg></a>
+        <a href="#" aria-label="Pinterest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M11 9.5c2.8-1.2 5 .3 4.6 2.8-.4 2.3-2.3 3.2-3.6 2.4M12.2 10.6 9.9 20"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" class="fill"/><path d="m10 9 5 3-5 3z" class="cut"/></svg></a>
+        <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.6 2 4 4.5 4.2"/></svg></a>
+      </div>
+      <p class="copy">© 2026 Aaranya</p>
+    </div>
+  </footer>
+
+  <!-- chrome -->
+  <a class="story-link" href="our-story.html">Our Story</a>
+  <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+  <nav class="rail" aria-label="Chapters"></nav>
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <!-- scroll length for the film -->
+  <div id="track" aria-hidden="true"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# original full-size PNG renders (not used by the site)
+assets/hd/
+# local tooling
+.claude/
+.vercel/
+.DS_Store
+Thumbs.db
+desktop.ini

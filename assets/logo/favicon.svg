@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 140 140" fill="none">
+  <title>Aaranya</title>
+  <rect x="-10" y="0" width="140" height="140" rx="28" fill="#140908"/>
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="80" y2="140">
+      <stop offset="0" stop-color="#f6dfb4"/>
+      <stop offset=".55" stop-color="#d8b27a"/>
+      <stop offset="1" stop-color="#a8733d"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- outer ogee arch: palace arch + forest canopy; its legs draw the A -->
+    <path d="M22 124 C22 82 32 62 48 46 C55 39 60 31 60 20 C60 31 65 39 72 46 C88 62 98 82 98 124" stroke-width="2.6"/>
+    <!-- finial -->
+    <path d="M60 20 V10" stroke-width="1.4"/>
+    <!-- inner arch -->
+    <path d="M36 124 C36 94 43 79 53 68 C57 63 60 58 60 51 C60 58 63 63 67 68 C77 79 84 94 84 124" stroke-width="1.4"/>
+    <!-- A crossbar: scalloped jhaalar -->
+    <path d="M38 100 C43 105 48 105 52 100 C56 105 64 105 68 100 C72 105 77 105 82 100" stroke-width="1.4"/>
+    <!-- tikka chain -->
+    <path d="M60 51 V62" stroke-width="1.1"/>
+  </g>
+  <!-- tikka drop / single leaf -->
+  <path d="M60 62 C54 70 53 78 60 85 C67 78 66 70 60 62 Z" fill="url(#g)"/>
+  <circle cx="60" cy="74.5" r="2.3" fill="#6b1a1f"/>
+  <g fill="url(#g)">
+    <circle cx="60" cy="7" r="2.4"/>
+    <circle cx="60" cy="92" r="1.5"/>
+    <circle cx="22" cy="130" r="2.6"/><circle cx="98" cy="130" r="2.6"/>
+    <circle cx="36" cy="129.5" r="1.8"/><circle cx="84" cy="129.5" r="1.8"/>
+  </g>
+</svg>
