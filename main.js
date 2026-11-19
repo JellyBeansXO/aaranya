@@ -50,7 +50,7 @@
   const LAST = N - 1;
   const T_MAX = LAST + 0.55;   // hold on the final shot
   const CUT = 0.66;            // where in a shot the hand-off begins
-  const shotLen = () => (innerWidth < 760 ? 1.15 : 1.35); // viewport heights of scroll per shot
+  const shotLen = () => (innerWidth < 760 ? 1.7 : 2.1); // viewport heights of scroll per shot (longer = gentler)
 
   /* ---------------- DOM ---------------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -350,13 +350,47 @@
   const fallback = $('#fallback');
   let fbShot = -1;
 
+  /* When scrolling stops in the middle of a hand-off between two shots, glide the page
+     gently to the nearest resting frame (in the direction you were going), so the film
+     never freezes half-dissolved. Resting frames hold the caption on screen. */
+  let lastScroll = 0, lastY = scrollY, dir = 1, settling = false;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (y !== lastY) dir = y > lastY ? 1 : -1;
+    lastY = y; lastScroll = performance.now();
+  }, { passive: true });
+  ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => { settling = false; }, { passive: true }));
+
+  function settle(now, target) {
+    if (reduce || !ready) return;
+    if (settling) { if (now - lastScroll > 900) settling = false; return; }
+    if (now - lastScroll < 260 || target >= LAST) return;
+    const k = Math.floor(target), u = target - k;
+    let rest = null;
+    if (u > CUT - 0.02) rest = dir > 0 ? k + 1.22 : k + 0.42;      // caught mid hand-off
+    if (rest === null) return;
+    rest = clamp(rest, 0, T_MAX);
+    settling = true;
+    window.scrollTo({ top: rest * shotLen() * innerHeight, behavior: 'smooth' });
+  }
+
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
     const target = clamp(scrollY / (shotLen() * innerHeight), 0, T_MAX);
     const prev = t;
-    t += (target - t) * (1 - Math.exp(-dt * (reduce ? 40 : 5.2)));
+    // Ease toward the scroll position like a camera on a dolly: soft inertia, and a
+    // top speed so a hard flick plays through shots instead of skipping over them.
+    // (Long jumps from the chapter rail / links are allowed to travel faster.)
+    let step = (target - t) * (1 - Math.exp(-dt * (reduce ? 40 : 2.8)));
+    if (!reduce) {
+      const gap = Math.abs(target - t);
+      const vmax = gap > 1.6 ? 4.5 : 0.85;              // shots per second
+      step = clamp(step, -vmax * dt, vmax * dt);
+    }
+    t += step;
     if (Math.abs(target - t) < 1e-5) t = target;
     vel = lerp(vel, (t - prev) / Math.max(dt, 1e-3), 0.2);
+    settle(now, target);
 
     const i = Math.min(LAST, Math.floor(t));
     const u = t - i;
